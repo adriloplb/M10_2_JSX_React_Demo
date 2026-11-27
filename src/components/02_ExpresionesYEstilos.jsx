@@ -1,27 +1,20 @@
-import { useState } from 'react';
 
-// ============================================================================
-// [CLAVE EXPOSICIÓN 2] EXPRESIONES JAVASCRIPT { } Y ESTILOS EN LÍNEA
-// ----------------------------------------------------------------------------
-// 1. Dentro de { } solo caben EXPRESIONES (algo que produce un valor):
-//    variables, cálculos, llamadas a funciones, template literals, ternarios.
-// 2. NO caben SENTENCIAS (if, for, while, switch). Esas se resuelven fuera
-//    del `return` o con expresiones equivalentes.
-// 3. `style={{ ... }}` lleva DOBLE LLAVE:
-//    - Llave exterior: abre expresión JSX.
-//    - Llave interior: define un objeto literal de JavaScript.
-//    - Propiedades CSS en camelCase: `backgroundColor`, `fontSize`, `borderRadius`.
-// 4. React IGNORA en pantalla: true, false, null y undefined.
-// ============================================================================
+import { useState } from 'react';
 
 const formatearEuros = (cantidad) => `${cantidad.toFixed(2)} €`;
 
 export default function ExpresionesYEstilos() {
   const [precioBase, setPrecioBase] = useState(100);
   const [colorDestacado, setColorDestacado] = useState('#38bdf8');
-  const IVA = 0.21;
+  const [iva, setIva] = useState(0.21);
+  const [descuento, setDescuento] = useState(0);
 
-  // Objeto de estilos dinámico en JavaScript
+  // Cálculos de la calculadora fiscal
+  const importeDescontado = precioBase * descuento / 100;
+  const baseImponible = precioBase - importeDescontado;
+  const cuotaIVA = baseImponible * iva;
+  const totalFinal = baseImponible + cuotaIVA;
+
   const estiloTarjetaDinamica = {
     backgroundColor: '#0f172a',
     border: `2px solid ${colorDestacado}`,
@@ -32,56 +25,118 @@ export default function ExpresionesYEstilos() {
 
   return (
     <section className="card">
-      <h2>2. Expresiones JavaScript &#123; &#125; y Estilos en Línea</h2>
+      <h2>2. Expresiones JavaScript y Estilos en Línea</h2>
       <p className="subtitle">
         Las llaves son una ventana directa a JavaScript dentro del marcado JSX.
       </p>
 
       <div className="grid-2">
         <div className="box">
-          <h3>Expresiones evaluadas en tiempo real</h3>
+          <h3>Calculadora fiscal</h3>
+
           <label htmlFor="precio-input">Precio base (€):</label>
           <input
             id="precio-input"
             type="number"
             className="input"
+            min="0"
             value={precioBase}
-            onChange={(e) => setPrecioBase(Number(e.target.value) || 0)}
+            onChange={(e) => setPrecioBase(
+              Math.max(0, Number(e.target.value) || 0)
+            )}
+          />
+
+          <label htmlFor="iva-input">Tipo de IVA:</label>
+          <select
+            id="iva-input"
+            className="input"
+            value={iva}
+            onChange={(e) => setIva(Number(e.target.value))}
+          >
+            <option value={0.21}>General (21%)</option>
+            <option value={0.10}>Reducido (10%)</option>
+            <option value={0.04}>Superreducido (4%)</option>
+          </select>
+
+          <label htmlFor="descuento-input">Descuento (%):</label>
+          <input
+            id="descuento-input"
+            type="number"
+            className="input"
+            min="0"
+            max="50"
+            value={descuento}
+            onChange={(e) => setDescuento(
+              Math.min(50, Math.max(0, Number(e.target.value) || 0))
+            )}
           />
 
           <ul className="list">
             <li className="list-item">
-              <span>Operación matemática directa:</span>
-              <strong>{precioBase * IVA} € (IVA 21%)</strong>
+              <span>Precio Base:</span>
+              <strong>{formatearEuros(precioBase)}</strong>
             </li>
+
             <li className="list-item">
-              <span>Llamada a función:</span>
-              <strong>{formatearEuros(precioBase * (1 + IVA))}</strong>
+              <span>Importe Descontado:</span>
+              <strong>{formatearEuros(importeDescontado)}</strong>
             </li>
+
             <li className="list-item">
-              <span>Valores ignorados (true/false/null):</span>
-              <strong>[{true}{false}{null}{undefined}] (vacío)</strong>
+              <span>Base Imponible:</span>
+              <strong>{formatearEuros(baseImponible)}</strong>
+            </li>
+
+            <li className="list-item">
+              <span>Cuota de IVA:</span>
+              <strong>{formatearEuros(cuotaIVA)}</strong>
+            </li>
+
+            <li className="list-item">
+              <span>Total Final:</span>
+              <strong style={{
+                color: descuento > 0 ? '#16a34a' : 'inherit'
+              }}>
+                {formatearEuros(totalFinal)}
+              </strong>
             </li>
           </ul>
         </div>
 
         <div style={estiloTarjetaDinamica}>
           <h3 style={{ color: colorDestacado, marginTop: 0 }}>
-            Estilos en línea con style=&#123;&#123; camelCase &#125;&#125;
+            Estilos en línea
           </h3>
+
           <p style={{ fontSize: '0.92rem', color: '#cbd5e1' }}>
-            El borde y el título de este recuadro se calculan dinámicamente desde un objeto
-            JavaScript usando <code className="code-inline">border</code> y <code className="code-inline">color</code>.
+            El borde y el título de este recuadro se calculan
+            dinámicamente desde un objeto JavaScript.
           </p>
 
           <div className="btn-row">
-            <button type="button" className="btn" onClick={() => setColorDestacado('#38bdf8')}>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setColorDestacado('#38bdf8')}
+            >
               Azul Cyan
             </button>
-            <button type="button" className="btn" style={{ backgroundColor: '#059669' }} onClick={() => setColorDestacado('#10b981')}>
+
+            <button
+              type="button"
+              className="btn"
+              style={{ backgroundColor: '#059669' }}
+              onClick={() => setColorDestacado('#10b981')}
+            >
               Verde Esmeralda
             </button>
-            <button type="button" className="btn" style={{ backgroundColor: '#d97706' }} onClick={() => setColorDestacado('#f59e0b')}>
+
+            <button
+              type="button"
+              className="btn"
+              style={{ backgroundColor: '#d97706' }}
+              onClick={() => setColorDestacado('#f59e0b')}
+            >
               Ámbar
             </button>
           </div>
@@ -89,7 +144,10 @@ export default function ExpresionesYEstilos() {
       </div>
 
       <p className="file-hint">
-        Archivo para mostrar en VS Code: <code className="code-inline">src/components/02_ExpresionesYEstilos.jsx</code>
+        Archivo para mostrar en VS Code:{' '}
+        <code className="code-inline">
+          src/components/02_ExpresionesYEstilos.jsx
+        </code>
       </p>
     </section>
   );
